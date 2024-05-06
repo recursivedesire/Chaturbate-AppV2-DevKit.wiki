@@ -32,11 +32,14 @@ Contributions to the DevKit are always welcome! If you're looking to improve the
 Use the links below to navigate through the Wiki for detailed information on specific topics:
 - [Getting Started](./Getting-Started.md)
 - [API Documentation](https://devportal.cb.dev/wiki/introduction)
-- [Testing](./Testing.md)
+- [Plugins](./Plugins.md)
+  - [DevPortal Compat](./plugins/DevPortal-Compat.md)
+  - [Macros](./plugins/Macros.md)
 - [Libraries](./Libraries.md)
   - [Data Processing](./libs/Data-Processing.md)
   - [StorageKV](./libs/StorageKV.md)
   - [Template Engine](./libs/Template-Engine.md)
   - [Command System](./libs/Command-System.md)
+- [Testing](./Testing.md)
 
 I hope this Wiki serves as a valuable resource in your development journey with the Chaturbate App v2 platform. Happy developing!
