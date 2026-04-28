@@ -1,55 +1,48 @@
-# Custom Babel Inline Plugin: Detailed Mechanics
+# DevPortal Compat Plugin
 
-The `devportal-compat-plugin` is tailored for the DevPortal, optimizing the bundling process to suit the limitations and features of the Chaturbate App v2 API.
+`devportal-compat-plugin` rewrites local module-style code into runtime-compatible App v2 output.
 
-## API and sharedCode.ts Imports Stripping
+Official API docs: <https://devportal.cb.dev/wiki/introduction>
 
-The DevPortal's real API doesn't need explicit references to its API methods or sharedCode functionality during runtime. To mirror this behavior:
+## What It Does
 
-1. **API Imports**: These are placeholders in the development environment, granting typed access to globals offered by the actual API. They're stripped away in the bundled code.
+- strips platform-provided imports (`@api/*`, sharedCode-like)
+- inlines local module dependencies
+- strips export syntax not used by target runtime
+- resolves relative + alias paths (`@api/*`, `@lib/*`)
 
-   **Example**:
-   
-   ```javascript
-   import { SomeAPIType } from '/api/SomeAPIFile'; // Stripped by the plugin
-   ```
+## Inlining Modes
 
-2. **sharedCode.ts Imports**: Similar to API imports, any references to `sharedCode.ts` are stripped by the plugin, as the real API has its own mechanism for handling `sharedCode.ts`.
+- side-effect import (`import './x'`): full file inlined
+- named import (`import {x} from './m'`): imported symbol + required dependencies
 
-   ```javascript
-   import { SharedFunction } from 'sharedCode.ts'; // Stripped by the plugin
-   ```
+## Resolver Support
 
-## Inlining Modules
+- `./`, `../`
+- extensionless, `.ts`, `.js`
+- dotted basenames
+- `@api/*`, `@lib/*`
 
-Given the real API doesn't support traditional module loading, this plugin offers a solution to ensure all necessary code is available in a single bundled file:
+Unresolved inline targets are non-fatal and logged to stderr.
 
-1. **Full File Inlining**: If an import doesn't specify any members, the entire content of the module is inlined.
-  
-   **Example**:
-   
-   ```javascript
-   import './MyModule'; // Whole content of MyModule is inlined
-   ```
+## Minified Cache Mode
 
-2. **Partial Inlining**: If an import specifies particular module members, only those members are inlined.
+When `DEVKIT_USE_MIN_LIBS=1` (used by `pnpm build:min`), compat can inject minified cached lib blobs.
 
-   **Example**:
+Injected metadata comment includes:
 
-   ```javascript
-   import { SpecificFunction } from './MyModule'; // Only SpecificFunction is inlined
-   ```
+- lib name
+- DevKit version
+- MD5 hash
+- canonical source path (`src/libs/...`)
 
-## Stripping Exports
+Possible compliance risk: minified output can be interpreted as obfuscation by platform terms.
+Use this mode only if you accept that risk.
 
-Exports are introduced during development to structure the modules, especially for testing, and facilitate inlining. However, since the real API doesn't support traditional modules or file loading, these exports have no place in the final bundled code. As a result, the plugin strips them.
+Verification file:
+<https://github.com/recursivedesire/Chaturbate-AppV2-DevKit/blob/main/DEVKIT_LIB_HASHES.md>
 
-**Example**:
+## Coverage
 
-```javascript
-export const SomeFunction = () => { /* ... */ }; // The export keyword is stripped
-```
-
-## Integration with Testing
-
-Despite the transformations applied to the codebase, its integrity for testing purposes remains intact. Using AVA, developers can still execute unit tests efficiently, even with the unique code transformations introduced by the plugin.
+- Tests: [`test/plugins/compat-plugin.test.ts`](../../test/plugins/compat-plugin.test.ts)
+- Harness: [`test/plugins/harness.ts`](../../test/plugins/harness.ts)

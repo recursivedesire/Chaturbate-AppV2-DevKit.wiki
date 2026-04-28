@@ -1,47 +1,35 @@
-# Template Engine Library
+# Template Engine
 
-A small, robust and flexible implementation of a string templating engine that simplifies the inclusion of dynamic expressions within strings. This library integrates smoothly with the Chaturbate API, providing developers with powerful tools to render strings based on runtime data.
+Simple string templating helper for room-facing text generation.
 
-## Features
-- **Placeholder Replacement**: Supports both numeric `{0}` and named `{name}` placeholders for dynamic content injection.
-- **Nested Placeholders**: Access deeply nested properties via dot-notation `{user.details.name}`.
-- **Conditional Placeholders**: Utilize ternary-like syntax for logic-based rendering `{user.age ? old : young}`.
-- **Default Values**: Specify fallbacks for undefined placeholders `{missingVar ?: 'Default Value'}`.
-- **Recursive Templating**: Handles complex templating scenarios preventing infinite loops with a configurable depth.
+## Import
 
-## Usage
-
-### Basic Placeholder Replacement
-
-To replace placeholders in a string template:
-
-```javascript
-import templateEngine from 'path-to-template-engine';
-
-const template = "Hello, {user}!";
-const params = { user: "Alice" };
-const result = templateEngine.render(template, params);
-console.log(result); // Expected output: "Hello, Alice!"
+```ts
+import {TemplateEngine} from '@lib/template_engine';
 ```
 
-### Nested Placeholders
+## Core API
 
-For accessing complex nested properties:
+- `TemplateEngine.render(template, params, depth?)`
 
-```javascript
-const template = "User: {user.name}, Age: {user.age}";
-const params = { user: { name: "Bob", age: 30 } };
-const result = templateEngine.render(template, params);
-console.log(result); // Expected output: "User: Bob, Age: 30"
+Supported patterns:
+
+- positional placeholders: `{0}`
+- named placeholders: `{user}`
+- nested lookup: `{user.name}`
+- conditional fallback patterns handled by current parser
+
+## Example
+
+```ts
+import {TemplateEngine} from '@lib/template_engine';
+
+const text = TemplateEngine.render('Welcome {user.name}!', {
+  user: {name: 'Ada'},
+});
 ```
 
-### Conditional Placeholders
+## Coverage
 
-Render content based on conditional logic:
-
-```javascript
-const template = "Status: {age>=18 ? Adult : Minor}";
-const params = { age: 20 };
-const result = templateEngine.render(template, params);
-console.log(result); // Expected output: "Status: Adult"
-```
+- Examples: [`examples/template_engine`](../../examples/template_engine)
+- Tests: [`test/libs/template_engine.test.ts`](../../test/libs/template_engine.test.ts)

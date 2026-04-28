@@ -1,54 +1,55 @@
-# TypeScript Macros Plugin: Preprocessor Functionality
+# Macro Plugin
 
-The `macro-plugin` extends our development kit by introducing TypeScript macro capabilities, which allow developers to execute code at compile-time, similar to C++ macros. This is particularly useful for performing compile-time computations or configuring parts of the codebase without shipping macro functions in the runtime bundle.
+`macro-plugin` provides compile-time wrapper transforms for DevKit TypeScript code.
+It is optional and not required for runtime compatibility.
 
-## Defining and Using Macros
+## Canonical Import
 
-Macros are defined as standard functions but must be prefixed with `MACRO_` to distinguish them from regular runtime functions. During the build process, these functions are evaluated, and their invocation is replaced with the result directly in the code.
-
-**Example Definitions**:
-
-```javascript
-function MACRO_woArgs() {
-	return "Hello World!";
-}
-
-function MACRO_wArgs(a, b) {
-	return a + b;
-}
+```ts
+import {VALUE, EMIT} from '@lib/macro';
 ```
 
-## Macro Invocation and Execution
+## Wrapper Behavior
 
-When a macro function is called within the code, the `macro-plugin` processes the invocation by executing the macro at compile-time and replacing the function call with its literal result.
+- `VALUE(() => expr)`
+  - evaluates thunk at compile time
+  - replaces call with emitted runtime value expression
+  - valid in expression contexts
 
-**Usage Example**:
+- `EMIT(() => snippets)`
+  - evaluates thunk at compile time
+  - injects statement snippets in place
+  - valid only as standalone expression statement in program/block/switch-case bodies
 
-```javascript
-console.log(MACRO_woArgs()); // Replaced with console.log("Hello World!");
-console.log(MACRO_wArgs(1, 2)); // Replaced with console.log(3);
-```
+## Scope Rules
 
-## Implementation Details
+Compile-time thunk imports are restricted to project-local sources:
 
-1. **Macro Storage**: The plugin first stores all macro function definitions encountered during the traversal of the AST (Abstract Syntax Tree).
-2. **Macro Evaluation**: During a second pass, calls to these macro functions are replaced by evaluating the stored function body with provided arguments (which must be literals).
-3. **Cleanup**: In a final pass, all macro definitions are removed from the code to ensure they do not appear in the output bundle.
+- relative (`./`, `../`)
+- `@api/*`
+- `@lib/*`
+- `src/*`
+- `test/*`
 
-**Note**: The current implementation requires that all arguments to macros be literals due to the complexity of handling types in compile-time evaluation. Future versions may extend support for more complex argument types.
+Disallowed:
 
-## Integration with Existing Plugins
+- Node builtins
+- external packages
 
-The `macro-plugin` is designed to be compatible with the `devportal-compat-plugin`, and
+## Why You Might Use It
 
- both can be included in the Babel transformation pipeline. To ensure full compatibility and proper sequencing, make sure the `macro-plugin` is loaded after any plugins that might preprocess the code where macros are defined or called.
+- Keep source readable while shrinking emitted code in targeted places
+- Precompute canonical-key hashing patterns at build time (for example KV key names)
+- Simplify command-system authoring with compile-time DSL/code emission
+- Reduce copy/paste and scroll overhead in DevPortal tabs
 
-```javascript
-plugins: [
-    // Other plugins...
-    "./devportal-compat-plugin",
-    "./macro-plugin"
-]
-```
+## Legacy Notes
 
-By incorporating the TypeScript macros functionality, developers can optimize their codebase by precomputing values and configurations without leaving artifacts in the production output, enhancing both performance and security.
+- `MACRO_*` remains temporary compatibility bridge until `2026-12-31`.
+- On/after `2027-01-01`, `MACRO_*` is rejected.
+- `VALUE_*` and `EMIT_*` are removed and fail with migration guidance.
+
+## Coverage
+
+- Examples: [`examples/macro`](../../examples/macro)
+- Tests: [`test/plugins/macro-plugin.test.ts`](../../test/plugins/macro-plugin.test.ts)
