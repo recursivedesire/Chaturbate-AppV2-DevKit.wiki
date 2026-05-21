@@ -30,6 +30,8 @@ Official API docs: <https://devportal.cb.dev/wiki/introduction>
   - [Command System](./libs/Command-System.md)
   - [Data Processing](./libs/Data-Processing.md)
   - [StorageKV](./libs/StorageKV.md)
+  - [Input Rewriter](./libs/Input-Rewriter.md)
+  - [Smart Notice Timer](./libs/Smart-Notice-Timer.md)
   - [Template Engine](./libs/Template-Engine.md)
 - Build plugins:
   - [DevPortal Compat Plugin](./plugins/DevPortal-Compat.md)
