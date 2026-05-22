@@ -39,6 +39,16 @@ The App v2 runtime behaves like strict tab scripts, not a regular module runtime
 - Shared code often needs inlining/normalization so tab code can run standalone.
 - Compat keeps local modular authoring, then rewrites for runtime compatibility.
 
+## Build Output Layout
+
+```
+dist/
+  events/           Compiled event handler tabs
+  broadcast_overlay/  Compiled overlay entries (.js + .html)
+  shortcut/         Compiled shortcut entries
+  libs/             Compiled DevKit helper libs (via pnpm libs)
+```
+
 ## Minified Lib Cache Mode (Optional)
 
 `pnpm build:min` enables minified library cache injection (`DEVKIT_USE_MIN_LIBS=1`).

@@ -3,34 +3,13 @@
 > Canonical location: GitHub Wiki
 > <https://github.com/recursivedesire/Chaturbate-AppV2-DevKit/wiki/DevKit-Components>
 
-This page is a quick map of what each part does and when to use it.
-
-## Runtime-Mirrored App Layer
-
-- `src/*.ts`: event tab mirrors
-- `src/api/*.ts`: typed mirrors of official runtime globals/payloads
-
-Use this layer for core app behavior.
-
-## Helper Libraries (`src/libs/*`)
-
-- `@lib/command_system`: command parser/builder/runtime/introspection
-- `@lib/storage_kv`: KV wrappers and collection helpers
-- `@lib/template_engine`: text templating helper
-- `@lib/data_processing`: base64/hash utilities
-- `@lib/macro`: compile-time wrappers (`VALUE`, `EMIT`)
-
-Use these when they simplify repeated code.
-
-## Build Components
-
-- `devportal-compat-plugin.js`: import/export normalization + inlining for runtime compatibility
-- `macro-plugin.js`: optional compile-time expansion for ergonomic authoring and smaller output in some cases
-
-Use through scripts (`pnpm build`, `pnpm test:examples`), not manual Babel runs.
-
-## Related Pages
-
-- [Build Transforms](./Build-Transforms.md)
-- [Official API vs DevKit](./Official-API-vs-DevKit.md)
-- [Command System](./libs/Command-System.md)
+| Area | Path | Purpose |
+|---|---|---|
+| Event tab mirrors | `src/events/*.ts` | TypeScript mirrors of DevPortal event handler tabs |
+| Broadcast overlay entries | `src/broadcast_overlay/*` | Named overlay `.ts` + `.html` pairs |
+| Shortcut entries | `src/shortcut/*` | Named shortcut `.ts` files |
+| API type declarations | `src/api/*.ts` | TypeScript declarations of official runtime globals and payloads |
+| Helper libraries | `src/libs/*` | Reusable DevKit utilities (command system, storage, template engine, etc.) |
+| Build plugins | `macro-plugin.js`, `devportal-compat-plugin.js` | Babel transforms for macro expansion and runtime compatibility |
+| Test suites | `test/*` | AVA test runner suites for libraries, plugins, and integration |
+| Examples | `examples/*` | Runnable TypeScript examples demonstrating library usage |
